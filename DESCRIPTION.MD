@@ -58,7 +58,7 @@ Available for **both Paper and Fabric** — same features, same commands, same d
 
 ## Requirements
 
-- **Minecraft 26.3+**
+- **Minecraft 26.4+**
 - **Paper**: no additional dependencies
 - **Fabric**: requires Fabric API
 

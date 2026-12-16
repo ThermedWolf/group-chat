@@ -1,7 +1,7 @@
 name: GroupChat
 version: "${version}"
 main: net.thermedwolf.groupchat.paper.GroupChatPlugin
-api-version: "26.3"
+api-version: "26.4"
 author: ThermedWolf
 description: Group chat with an offline mailbox.
 permissions:

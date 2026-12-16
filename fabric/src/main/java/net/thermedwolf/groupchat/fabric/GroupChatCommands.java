@@ -12,7 +12,7 @@ import net.thermedwolf.groupchat.core.CommandResult;
 import net.thermedwolf.groupchat.core.GroupChatService;
 import net.thermedwolf.groupchat.core.JoinMessageStore;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -32,9 +32,11 @@ import static net.minecraft.commands.Commands.literal;
  *
  * <p>Confirmed working: compiled and ran on a real 26.1.2 server
  * (CommandSourceStack, Commands.literal/argument, Component,
- * sendSuccess/getPlayerOrException all correct as written).
- * SharedSuggestionProvider.suggest(...) confirmed against the real
- * 26.1.2 class file for the tab-completion helpers below.
+ * sendSuccess/getPlayerOrException all correct as written), and
+ * retargeted to 26.4 in 2.1.1. The tab-completion helpers below were
+ * confirmed against the real 26.1.2 class file; as of 26.4 they live
+ * on net.minecraft.commands.suggestions.SuggestionContext (the old
+ * SharedSuggestionProvider was removed in 26.4).
  */
 public class GroupChatCommands {
 
@@ -510,14 +512,14 @@ public class GroupChatCommands {
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestOwnGroups(
             CommandContext<CommandSourceStack> ctx,
             com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(service().getGroupNamesForPlayer(player(ctx.getSource()).getUUID()),
+        return SuggestionContext.suggest(service().getGroupNamesForPlayer(player(ctx.getSource()).getUUID()),
                 builder);
     }
 
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestInvitedGroups(
             CommandContext<CommandSourceStack> ctx,
             com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(service().getInvitedGroupNames(player(ctx.getSource()).getUUID()),
+        return SuggestionContext.suggest(service().getInvitedGroupNames(player(ctx.getSource()).getUUID()),
                 builder);
     }
 
@@ -527,7 +529,7 @@ public class GroupChatCommands {
         ServerPlayer self = player(ctx.getSource());
         String selfName = self.getName().getString();
         String[] names = self.level().getServer().getPlayerNames();
-        return SharedSuggestionProvider.suggest(
+        return SuggestionContext.suggest(
                 java.util.Arrays.stream(names).filter(n -> !n.equals(selfName)), builder);
     }
 

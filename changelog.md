@@ -6,6 +6,30 @@ This project follows [Semantic Versioning](https://semver.org/). The initial pub
 
 ---
 
+## [2.1.1] - 2026-12-16
+
+Platform retarget to Minecraft 26.4 on both Paper and Fabric — no functional changes.
+
+> **Minecraft target:** 26.4 · **JDK:** 26 · **Fabric Loom:** 1.20.2 / Loader 0.20.1 / Fabric API 0.169.4+26.4 · **Paper API:** 26.4.build.70-alpha
+
+### Changed
+
+- **Platform upgrade** to **Minecraft 26.4** on both Paper and Fabric (was 26.3). The supported range covers 26.4 and 26.4.1: the jar is compiled against stable 26.4, because 26.4.1 existed only as a release candidate at build time and is not on Mojang's Maven yet. `fabric.mod.json` declares `"minecraft": ">=26.4"`, which Fabric's version matching extends to 26.4.1, and Paper's `plugin.yml` declares `api-version: "26.4"`, which Paper accepts on a 26.4.1 server. Once 26.4.1 ships stable, the follow-up is to bump the compile target and verify against it.
+- **Toolchain bumps**: Fabric Loom `1.18.2` → `1.20.2`, Fabric Loader `0.19.5` → `0.20.1`, Fabric API `0.160.6+26.3` → `0.169.4+26.4`, `paper-api` `26.3.build.8-alpha` → `26.4.build.70-alpha`. Loom 1.20.2 requires Gradle ≥ 9.9.0, so the Gradle wrapper and `mise.toml` both moved `9.7.0` → `9.9.4`. The declared `fabricloader` minimum rose to `>=0.20.1` along with the loader bump.
+- **Version** `2.1.0` → `2.1.1`; both jars now report 2.1.1 in their metadata.
+
+### Fixed
+
+- **Fabric build against 26.4**: `net.minecraft.commands.SharedSuggestionProvider` no longer exists — its static `suggest(...)` helpers moved to `net.minecraft.commands.suggestions.SuggestionContext`. Updated the 3 call sites in `fabric/GroupChatCommands.java`, verified against the actual 26.4 jar.
+
+### Technical notes
+
+- Verified: `./gradlew clean build` on JDK 26 is BUILD SUCCESSFUL, with the core test suite 14/14 green. Post-build jar metadata checked: `groupchat-fabric-2.1.1.jar` reports version 2.1.1, `minecraft >=26.4`, `fabricloader >=0.20.1`; `groupchat-paper-2.1.1.jar` reports version 2.1.1, `api-version 26.4`.
+- No other source changes were needed for 26.4 — `core/` and `paper/` compiled unchanged against the new target.
+- Still pending: a runtime smoke-test on a live 26.4/26.4.1 server, so everything above is compile-level verification only.
+
+---
+
 ## [2.1.0] - 2026-10-23
 
 ### Added

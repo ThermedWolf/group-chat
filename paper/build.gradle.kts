@@ -16,8 +16,8 @@ java {
 
 dependencies {
     // Pinned for reproducible builds — bump manually after testing against a new Paper build.
-    // Candidate: 26.3.build.8-alpha is cached locally; check https://repo.papermc.io for newer.
-    compileOnly("io.papermc.paper:paper-api:26.3.build.8-alpha")
+    // Pinned: 26.4.build.70-alpha is the latest 26.4 build; check https://repo.papermc.io for newer.
+    compileOnly("io.papermc.paper:paper-api:26.4.build.70-alpha")
     implementation(project(":core"))
 }
 

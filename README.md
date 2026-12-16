@@ -161,7 +161,7 @@ Every GUI action has a matching chat command underneath — the GUI is a
 convenience layer over the same `GroupChatService` calls, not a separate
 system, so the two stay in sync automatically.
 
-## Building — targeting Minecraft 26.3
+## Building — targeting Minecraft 26.4
 
 Minecraft 26.1 was a big one for modders: the game shipped **unobfuscated**
 for the first time, and Fabric dropped Yarn mappings entirely in favor of
@@ -174,7 +174,7 @@ of class/method names compared to older Fabric mods:
   `pluginManagement` block pointing at `https://maven.fabricmc.net/` so
   Gradle can resolve the Loom plugin itself (a separate lookup from regular
   dependencies).
-- Minecraft 26.3 requires **JDK 26**.
+- Minecraft 26.4 requires **JDK 26**.
 - Class names changed to Mojang's own (`ServerPlayerEntity` → `ServerPlayer`,
   `ServerCommandSource` → `CommandSourceStack`, `Text` → `Component`,
   `CommandManager.literal/argument` → `Commands.literal/argument`, etc).
@@ -182,36 +182,53 @@ of class/method names compared to older Fabric mods:
   class implements — `"server"` for `DedicatedServerModInitializer`, not
   `"main"` (which is for `ModInitializer`).
 
-This has now actually been built and run on a real 26.1.2 server and upgraded
-to 26.3, so the `fabric/` module is in solid shape: confirmed working versions
-are Loom `1.18.2`, Fabric Loader `0.19.5`, Fabric API `0.160.6+26.3`.
+The `fabric/` module now builds cleanly against 26.4: confirmed working
+versions are Loom `1.20.2`, Fabric Loader `0.20.1`, Fabric API
+`0.169.4+26.4`. That Loom bump also raised the Gradle floor to ≥ 9.9.0, so
+the wrapper (and `mise.toml`) now ship Gradle `9.9.4`. To be precise about
+what is verified here: this is compile-level verification only — a green
+`./gradlew clean build` on JDK 26 plus a look at the real 26.4 jar for the
+renamed classes — nobody has run this on a live 26.4 server yet.
 The trickier API pieces (`MinecraftServer#services().nameToIdCache()` for
 offline player lookups, the `NameAndId` record, `AnvilMenu`/`ChestMenu`/
 `Slot`/`DataComponents` for the GUI) were all confirmed by inspecting the
 actual compiled classes from a 26.1.2 server jar rather than guessed, so
 they should be reliable.
 
-**One remaining unverified piece:** the GUI's "message this group/player"
+**Still unverified at runtime:** the GUI's "message this group/player"
 flow captures your next chat message via Fabric API's
 `ServerMessageEvents.ALLOW_CHAT_MESSAGE` (in `GroupChatMod.java`). That
-event itself is Fabric API's own abstraction (not vanilla Minecraft), and I
-didn't have a `fabric-api` jar to inspect the same way — only the vanilla
-Minecraft ones — so if `fabric/` fails to compile, this is the first place
-to check. Everything it calls into (`PlayerChatMessage#signedContent()`) is
-independently confirmed.
+event is Fabric API's own abstraction rather than vanilla Minecraft, so it
+can't be confirmed by inspecting Minecraft jars — but it does now compile
+against Fabric API `0.169.4+26.4`, which leaves it compile-verified and
+merely unexercised: no live server has put a GUI compose-mode message
+through it yet. If `fabric/` ever fails to compile after a future version
+bump, this is still the first place to check. Everything it calls into
+(`PlayerChatMessage#signedContent()`) remains confirmed.
 
-You'll need **JDK 26** and Gradle installed (or use the included `gradlew`/`gradlew.bat` wrapper).
+You'll need **JDK 26** and Gradle installed — or just the included
+`gradlew`/`gradlew.bat` wrapper, which ships Gradle `9.9.4`.
 
 ```bash
 # from the project root
 gradle build
 
 # Paper plugin jar:
-paper/build/libs/groupchat-paper-2.0.0.jar
+paper/build/libs/groupchat-paper-2.1.1.jar
 
 # Fabric mod jar:
-fabric/build/libs/groupchat-fabric-2.0.0.jar
+fabric/build/libs/groupchat-fabric-2.1.1.jar
 ```
+
+**26.4 and 26.4.1:** the mod loads on both. `fabric.mod.json` declares
+`"minecraft": ">=26.4"`, which Fabric's version matching extends to 26.4.1,
+and Paper's `plugin.yml` declares `api-version: "26.4"`, which Paper accepts
+on a 26.4.1 server. It is compiled against stable 26.4 only, because 26.4.1
+existed purely as a release candidate at the time of writing and so isn't on
+Mojang's Maven yet — 26.4.1 support therefore rests on the declared ranges
+rather than on a compile pass. Once 26.4.1 goes stable, bump the compile
+target (`minecraft(...)` in `fabric/build.gradle.kts`, the `paper-api` pin)
+and build again to confirm.
 
 If something in `fabric/` doesn't compile, it's almost always either a
 version mismatch in `fabric/build.gradle.kts` (check current recommended

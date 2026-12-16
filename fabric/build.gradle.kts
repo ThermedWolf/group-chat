@@ -1,5 +1,5 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.18.2"
+    id("net.fabricmc.fabric-loom") version "1.20.2"
     id("java")
 }
 
@@ -19,11 +19,11 @@ dependencies {
     // Minecraft 26.1+ ships unobfuscated with Mojang's own names, so there's
     // no more `mappings(...)` entry and no more `modImplementation` - regular
     // `implementation`/`compileOnly` work directly against Minecraft now.
-    minecraft("com.mojang:minecraft:26.3")
+    minecraft("com.mojang:minecraft:26.4")
 
-    // Latest stable for 26.3 - bump via https://fabricmc.net/develop/
-    implementation("net.fabricmc:fabric-loader:0.19.5")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.160.6+26.3")
+    // Latest stable for 26.4 - bump via https://fabricmc.net/develop/
+    implementation("net.fabricmc:fabric-loader:0.20.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.169.4+26.4")
 
     implementation(project(":core"))
 }
